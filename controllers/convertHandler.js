@@ -1,3 +1,5 @@
+'use strict';
+
 function ConvertHandler() {
   const unitMap = {
     gal: { returnUnit: 'L', spell: 'gallons', factor: 3.78541, type: 'mul' },
@@ -13,29 +15,41 @@ function ConvertHandler() {
       const n = Number(str);
       return Number.isFinite(n) ? n : null;
     }
+
     const parts = str.split('/');
     if (parts.length !== 2) return null;
+
     const num = Number(parts[0]);
     const den = Number(parts[1]);
-    if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return null;
+
+    if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) {
+      return null;
+    }
+
     return num / den;
   }
 
   this.getNum = function (input) {
     if (!input || typeof input !== 'string') return null;
+
     const match = input.match(/[a-zA-Z]/);
     const numPart = match ? input.slice(0, match.index) : input;
+
     if (numPart.trim() === '') return 1;
     if (!/^[0-9./]+$/.test(numPart)) return null;
+
     return parseFraction(numPart);
   };
 
   this.getUnit = function (input) {
     if (!input || typeof input !== 'string') return null;
+
     const match = input.match(/[a-zA-Z]/);
     if (!match) return null;
+
     const unitPart = input.slice(match.index).toLowerCase();
     if (!Object.prototype.hasOwnProperty.call(unitMap, unitPart)) return null;
+
     return unitPart === 'l' ? 'L' : unitPart;
   };
 
@@ -52,8 +66,11 @@ function ConvertHandler() {
   };
 
   this.convert = function (initNum, initUnit) {
-    if (initNum === null || initNum === undefined || Number.isNaN(initNum)) return null;
+    if (initNum === null || initNum === undefined || Number.isNaN(initNum)) {
+      return null;
+    }
     if (!initUnit) return null;
+
     const key = String(initUnit).toLowerCase();
     const info = unitMap[key];
     if (!info) return null;
