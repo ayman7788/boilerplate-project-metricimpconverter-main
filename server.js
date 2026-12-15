@@ -58,6 +58,3 @@ if (!process.env.VERCEL) {
 }
 
 module.exports = app; //for testing
-});
-
-module.exports = app; //for testing
