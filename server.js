@@ -87,11 +87,6 @@ app.get('/', function (req, res) {
   res.sendFile(path.join(process.cwd(), 'views', 'index.html'));
 });
 
-try {
-  const fccTestingRoutes = require(path.join(process.cwd(), 'routes', 'fcctesting.js'));
-  fccTestingRoutes(app);
-} catch (e) {}
-
 app.use(function (req, res) {
   res.status(404).type('text').send('Not Found');
 });
