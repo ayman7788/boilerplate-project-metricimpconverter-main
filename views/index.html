@@ -1,1 +1,74 @@
-<h1>Metric-Imperial Converter API</h1>
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Metric-Imperial Converter</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 700px;
+        margin: 40px auto;
+        padding: 0 20px;
+        line-height: 1.6;
+      }
+      input, button {
+        padding: 8px 12px;
+        font-size: 16px;
+      }
+      #result, #jsonResult {
+        margin-top: 15px;
+        padding: 12px;
+        background: #f4f4f4;
+        border-radius: 6px;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Metric-Imperial Converter</h1>
+
+    <form id="convertForm">
+      <input
+        id="convertField"
+        type="text"
+        name="input"
+        placeholder="4gal أو 1/2km أو 10L"
+        required
+      />
+      <button id="convert" type="submit">Convert</button>
+    </form>
+
+    <div id="result">النتيجة هتظهر هنا</div>
+    <div id="jsonResult"></div>
+
+    <script>
+      const form = document.getElementById('convertForm');
+      const inputField = document.getElementById('convertField');
+      const resultBox = document.getElementById('result');
+      const jsonBox = document.getElementById('jsonResult');
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const val = inputField.value.trim();
+        resultBox.textContent = 'جاري التحويل...';
+        jsonBox.textContent = '';
+
+        try {
+          const res = await fetch('/api/convert?input=' + encodeURIComponent(val));
+          const text = await res.text();
+
+          try {
+            const data = JSON.parse(text);
+            resultBox.textContent = data.string || text;
+            jsonBox.textContent = JSON.stringify(data, null, 2);
+          } catch (_) {
+            resultBox.textContent = text;
+          }
+        } catch (err) {
+          resultBox.textContent = 'حصل خطأ في الاتصال: ' + err.message;
+        }
+      });
+    </script>
+  </body>
+</html>
