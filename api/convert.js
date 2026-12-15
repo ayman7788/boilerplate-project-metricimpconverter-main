@@ -40,7 +40,12 @@ function parseUnit(input) {
 
 module.exports = function (req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  const input = req.query.input;
+
+  let input = req.query && req.query.input;
+  if (!input && req.url && req.url.includes('input=')) {
+    input = decodeURIComponent(req.url.split('input=')[1].split('&')[0]);
+  }
+
   const initNum = parseNum(input);
   const initUnit = parseUnit(input);
 
