@@ -88,28 +88,39 @@ app.get('/', function (req, res) {
   res.sendFile(path.join(process.cwd(), 'views', 'index.html'));
 });
 
-app.get(
-  '/_api/get-tests',
-  function (req, res, next) {
-    if (process.env.NODE_ENV === 'test') return next();
-    res.json({ status: 'unavailable' });
-  },
-  function (req, res, next) {
-    if (!runner.report) return next();
+app.get('/_api/get-tests', function (req, res) {
+  if (process.env.NODE_ENV !== 'test') {
+    return res.json({ status: 'unavailable' });
+  }
+
+  function sendReport() {
     res.json({
-      report: runner.report,
+      report: runner.report || [],
       error: runner.error || null
     });
-  },
-  function (req, res) {
-    runner.on('done', function (tests) {
-      res.json({
-        report: tests,
-        error: runner.error || null
-      });
-    });
   }
-);
+
+  if (runner.report) {
+    return sendReport();
+  }
+
+  const timer = setTimeout(sendReport, 8000);
+  runner.once('done', function () {
+    clearTimeout(timer);
+    sendReport();
+  });
+
+  if (!runner._started) {
+    runner._started = true;
+    try {
+      runner.run();
+    } catch (e) {
+      runner.error = e.message || String(e);
+      clearTimeout(timer);
+      sendReport();
+    }
+  }
+});
 
 app.use(function (req, res) {
   res.status(404).type('text').send('Not Found');
@@ -129,7 +140,8 @@ if (!process.env.VERCEL) {
       }
     }
   });
-} else if (process.env.NODE_ENV === 'test') {
+} else if (process.env.NODE_ENV === 'test' && !runner._started) {
+  runner._started = true;
   try {
     runner.run();
   } catch (e) {
