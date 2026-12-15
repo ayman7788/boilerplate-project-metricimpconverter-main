@@ -1,6 +1,7 @@
 'use strict';
 
-const ConvertHandler = require('../controllers/convertHandler.js');
+const path = require('path');
+const ConvertHandler = require(path.join(process.cwd(), 'controllers', 'convertHandler.js'));
 
 module.exports = function (app) {
   const convertHandler = new ConvertHandler();
