@@ -6,6 +6,7 @@ const cors = require('cors');
 const path = require('path');
 require('dotenv').config();
 
+const runner = require('./test-runner');
 const app = express();
 
 app.use(cors({ origin: '*' }));
@@ -87,6 +88,29 @@ app.get('/', function (req, res) {
   res.sendFile(path.join(process.cwd(), 'views', 'index.html'));
 });
 
+app.get(
+  '/_api/get-tests',
+  function (req, res, next) {
+    if (process.env.NODE_ENV === 'test') return next();
+    res.json({ status: 'unavailable' });
+  },
+  function (req, res, next) {
+    if (!runner.report) return next();
+    res.json({
+      report: runner.report,
+      error: runner.error || null
+    });
+  },
+  function (req, res) {
+    runner.on('done', function (tests) {
+      res.json({
+        report: tests,
+        error: runner.error || null
+      });
+    });
+  }
+);
+
 app.use(function (req, res) {
   res.status(404).type('text').send('Not Found');
 });
@@ -95,7 +119,22 @@ const port = process.env.PORT || 3000;
 if (!process.env.VERCEL) {
   app.listen(port, function () {
     console.log('Listening on port ' + port);
+    if (process.env.NODE_ENV === 'test') {
+      console.log('Running Tests...');
+      try {
+        runner.run();
+      } catch (e) {
+        console.log('Tests are not valid:');
+        console.error(e);
+      }
+    }
   });
+} else if (process.env.NODE_ENV === 'test') {
+  try {
+    runner.run();
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 module.exports = app;
